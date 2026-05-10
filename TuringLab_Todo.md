@@ -3,13 +3,13 @@
 Bu liste, TuringLab Öğrenci El Kitabı'ndaki aşamalara göre projenin kolayca takip edilebilmesi için oluşturulmuştur. Her bir görev ödev amacı doğrultusunda detaylandırılmıştır.
 
 ## 📌 Hafta 1 (4 – 10 Mayıs): Proje Kurulumu ve TM Motoru (Bölüm 1)
-- [ ] **GitHub Kurulumu (Hafta 1 Cuma'ya kadar)**
-  - [ ] GitHub'da `turinglab-{ad}{soyad}` adında **private** (gizli) bir repo oluştur.
-  - [ ] Ahmet Erharman Hoca'yı collaborator (okuma izni ile) olarak ekle.
-  - [ ] Öğrenci El Kitabı içeriğini (veya proje tanıtımını) `README.md` olarak repoya ekle, başına kendi adını yazıp ilk commit'i at.
-  - [ ] Repo URL'sini ders yönetim sistemine yapıştır.
-  - [ ] Gereksiz dosyaların (örn. `__pycache__`, `venv`) git'e yüklenmemesi için `.gitignore` dosyası oluştur.
-  - [ ] Bağımlılıkları içeren `requirements.txt` dosyasını oluştur (Sadece `PyYAML` ve `pytest` eklenmeli).
+- [X] **GitHub Kurulumu (Hafta 1 Cuma'ya kadar)**
+  - [X] GitHub'da `turinglab-{ad}{soyad}` adında **private** (gizli) bir repo oluştur.
+  - [X] Ahmet Erharman Hoca'yı collaborator (okuma izni ile) olarak ekle.
+  - [X] Öğrenci El Kitabı içeriğini (veya proje tanıtımını) `README.md` olarak repoya ekle, başına kendi adını yazıp ilk commit'i at.
+  - [X] Repo URL'sini ders yönetim sistemine yapıştır.
+  - [X] Gereksiz dosyaların (örn. `__pycache__`, `venv`) git'e yüklenmemesi için `.gitignore` dosyası oluştur.
+  - [X] Bağımlılıkları içeren `requirements.txt` dosyasını oluştur (Sadece `PyYAML` ve `pytest` eklenmeli).
 - [ ] **TM Motoru Geliştirimi (50 Puan)**
   - [ ] `turinglab/tm_engine.py` dosyasını oluştur ve `TuringMachine`, `Tape` sınıflarını yaz.
   - [ ] YAML parser'ı yaz: Verilen YAML dosyalarını okuyabilecek yapı kur. Hatalı YAML durumunda `ValueError` döndür.
