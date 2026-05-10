@@ -10,14 +10,14 @@ Bu liste, TuringLab Öğrenci El Kitabı'ndaki aşamalara göre projenin kolayca
   - [X] Repo URL'sini ders yönetim sistemine yapıştır.
   - [X] Gereksiz dosyaların (örn. `__pycache__`, `venv`) git'e yüklenmemesi için `.gitignore` dosyası oluştur.
   - [X] Bağımlılıkları içeren `requirements.txt` dosyasını oluştur (Sadece `PyYAML` ve `pytest` eklenmeli).
-- [ ] **TM Motoru Geliştirimi (50 Puan)**
-  - [ ] `turinglab/tm_engine.py` dosyasını oluştur ve `TuringMachine`, `Tape` sınıflarını yaz.
-  - [ ] YAML parser'ı yaz: Verilen YAML dosyalarını okuyabilecek yapı kur. Hatalı YAML durumunda `ValueError` döndür.
-  - [ ] `run()` metodunu geliştir. Makinenin durumunu doğru yönet (`no_transition`, `accept` ve `timeout` / `max_steps`).
-  - [ ] Yapılan her adımın `history` içerisine doğru bir şekilde kaydedildiğinden emin ol.
-  - [ ] `verbose=True` modunda konsola köşeli parantez içinde kafa konumu belirten şartnameye uygun çıktı bastır.
+- [X] **TM Motoru Geliştirimi (50 Puan)**
+  - [X] `turinglab/tm_engine.py` dosyasını oluştur ve `TuringMachine`, `Tape` sınıflarını yaz.
+  - [X] YAML parser'ı yaz: Verilen YAML dosyalarını okuyabilecek yapı kur. Hatalı YAML durumunda `ValueError` döndür.
+  - [X] `run()` metodunu geliştir. Makinenin durumunu doğru yönet (`no_transition`, `accept` ve `timeout` / `max_steps`).
+  - [X] Yapılan her adımın `history` içerisine doğru bir şekilde kaydedildiğinden emin ol.
+  - [X] `verbose=True` modunda konsola köşeli parantez içinde kafa konumu belirten şartnameye uygun çıktı bastır.
 - [ ] **TM Motoru Testlerinin Yazılması**
-  - [ ] `tests/test_tm_engine.py` dosyasını oluştur.
+  - [X] `tests/test_tm_engine.py` dosyasını oluştur.
   - [ ] En az 3 farklı TM için 5'er farklı girdi ile doğru çalıştığını doğrulayan testler yaz.
   - [ ] Timeout durumunun beklendiği gibi çalıştığını test et.
   - [ ] Hatalı YAML dosyalarında hata (ValueError) fırlatıldığını test et.
@@ -25,7 +25,7 @@ Bu liste, TuringLab Öğrenci El Kitabı'ndaki aşamalara göre projenin kolayca
   - [ ] (Özetle en az 8 adet başarılı geçen test fonksiyonu olmalı.)
 
 ## 📌 Hafta 2 (11 – 17 Mayıs): TM Tasarım Atölyesi (Bölüm 2)
-- [ ] `machines/` dizini, `tests/test_machines.py` ve `docs/design_notes.md` dosyalarını oluştur.
+- [X] `machines/` dizini, `tests/test_machines.py` ve `docs/design_notes.md` dosyalarını oluştur.
 - [ ] **TM-1: Unary → Binary Çevirici (111 → 11)**
   - [ ] `machines/unary_to_binary.yaml` dosyasını tasarla.
   - [ ] `test_machines.py` dosyasına en az 5 adet test (2 kabul, 2 ret, 1 kenar durum) ekle.

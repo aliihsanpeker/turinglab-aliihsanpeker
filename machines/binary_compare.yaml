@@ -1,0 +1,10 @@
+name: "binary_compare"
+description: "Binary Compare TM"
+states: []
+input_alphabet: []
+tape_alphabet: []
+blank: "B"
+start_state: ""
+accept_states: []
+reject_states: []
+transitions: []

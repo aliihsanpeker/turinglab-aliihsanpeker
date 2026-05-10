@@ -1,0 +1,10 @@
+name: "unary_to_binary"
+description: "Unary to Binary Converter"
+states: []
+input_alphabet: []
+tape_alphabet: []
+blank: "B"
+start_state: ""
+accept_states: []
+reject_states: []
+transitions: []
