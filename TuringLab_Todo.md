@@ -16,13 +16,13 @@ Bu liste, TuringLab Öğrenci El Kitabı'ndaki aşamalara göre projenin kolayca
   - [X] `run()` metodunu geliştir. Makinenin durumunu doğru yönet (`no_transition`, `accept` ve `timeout` / `max_steps`).
   - [X] Yapılan her adımın `history` içerisine doğru bir şekilde kaydedildiğinden emin ol.
   - [X] `verbose=True` modunda konsola köşeli parantez içinde kafa konumu belirten şartnameye uygun çıktı bastır.
-- [ ] **TM Motoru Testlerinin Yazılması**
+- [X] **TM Motoru Testlerinin Yazılması**
   - [X] `tests/test_tm_engine.py` dosyasını oluştur.
-  - [ ] En az 3 farklı TM için 5'er farklı girdi ile doğru çalıştığını doğrulayan testler yaz.
-  - [ ] Timeout durumunun beklendiği gibi çalıştığını test et.
-  - [ ] Hatalı YAML dosyalarında hata (ValueError) fırlatıldığını test et.
-  - [ ] `verbose=True` çıktısının doğru formatta olduğunu test et.
-  - [ ] (Özetle en az 8 adet başarılı geçen test fonksiyonu olmalı.)
+  - [X] En az 3 farklı TM için 5'er farklı girdi ile doğru çalıştığını doğrulayan testler yaz.
+  - [X] Timeout durumunun beklendiği gibi çalıştığını test et.
+  - [X] Hatalı YAML dosyalarında hata (ValueError) fırlatıldığını test et.
+  - [X] `verbose=True` çıktısının doğru formatta olduğunu test et.
+  - [X] (Özetle en az 8 adet başarılı geçen test fonksiyonu olmalı.)
 
 ## 📌 Hafta 2 (11 – 17 Mayıs): TM Tasarım Atölyesi (Bölüm 2)
 - [X] `machines/` dizini, `tests/test_machines.py` ve `docs/design_notes.md` dosyalarını oluştur.
