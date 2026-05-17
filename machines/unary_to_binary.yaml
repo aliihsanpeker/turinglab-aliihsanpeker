@@ -1,10 +1,106 @@
+# Unary → Binary Çevirici Turing Makinesi
+# Girdi: Unary sayı (örn: "111" = 3)
+# Çıktı: Şeritte binary karşılığı (LSB-first, # ayracından sonra)
+#
+# Strateji: Tekrarlı 2'ye bölme (Repeated Division by 2)
+#   Her turda aktif 1'lerin sayısı yarılanır ve kalan (0/1) bir binary bit olarak yazılır.
+#
+# Algoritma:
+#   1. Şerit sonuna # koy (unary | binary ayracı)
+#   2. Soldan sağa tarayarak 1'leri çiftler halinde işaretle:
+#      - İlk 1 → Y yap, ikinci 1 → X yap
+#      - Tek 1 kalırsa → X yap, remainder=1
+#   3. Remainder'a göre # sonuna 0 veya 1 yaz
+#   4. Y'leri 1'e geri çevir (yarılanmış sayı)
+#   5. Hâlâ 1 varsa adım 2'ye dön, yoksa kabul et
+
 name: "unary_to_binary"
-description: "Unary to Binary Converter"
-states: []
-input_alphabet: []
-tape_alphabet: []
+description: "Unary sayıyı Binary'ye çevirir (tekrarlı 2'ye bölme)"
+
+states:
+  - "q_init"       # Başlangıç
+  - "q_seek_end"   # Sona git # koy
+  - "q_rewind"     # Başa dön
+  - "q_scan"       # İlk 1'i ara
+  - "q_pair"       # İkinci 1'i ara
+  - "q_even"       # Çift tamamlandı, sonraki çifti ara
+  - "q_go_end_0"   # Binary sonuna git, 0 yaz
+  - "q_go_end_1"   # Binary sonuna git, 1 yaz
+  - "q_reset"      # #'e git
+  - "q_reset2"     # Y→1 çevir, başa dön
+  - "q_empty"      # Boş girdi
+  - "q_empty2"     # 0 yaz
+  - "q_acc"        # Kabul
+  - "q_rej"        # Ret
+
+input_alphabet: ["1"]
+tape_alphabet: ["1", "0", "X", "Y", "#", "B"]
 blank: "B"
-start_state: ""
-accept_states: []
-reject_states: []
-transitions: []
+start_state: "q_init"
+accept_states: ["q_acc"]
+reject_states: ["q_rej"]
+
+transitions:
+  # ===== BAŞLANGIÇ =====
+  - {state: "q_init", read: "B", next: "q_empty", write: "#", move: "R"}
+  - {state: "q_init", read: "1", next: "q_seek_end", write: "1", move: "R"}
+
+  - {state: "q_seek_end", read: "1", next: "q_seek_end", write: "1", move: "R"}
+  - {state: "q_seek_end", read: "B", next: "q_rewind", write: "#", move: "L"}
+
+  # ===== BOŞ GİRDİ =====
+  - {state: "q_empty", read: "B", next: "q_empty2", write: "0", move: "R"}
+  - {state: "q_empty2", read: "B", next: "q_acc", write: "B", move: "L"}
+
+  # ===== BAŞA DÖN =====
+  - {state: "q_rewind", read: "1", next: "q_rewind", write: "1", move: "L"}
+  - {state: "q_rewind", read: "Y", next: "q_rewind", write: "Y", move: "L"}
+  - {state: "q_rewind", read: "X", next: "q_rewind", write: "X", move: "L"}
+  - {state: "q_rewind", read: "B", next: "q_scan", write: "B", move: "R"}
+
+  # ===== İLK 1'İ ARA =====
+  - {state: "q_scan", read: "X", next: "q_scan", write: "X", move: "R"}
+  - {state: "q_scan", read: "1", next: "q_pair", write: "Y", move: "R"}
+  # Hiç 1 kalmadı → tur yok, kabul et
+  - {state: "q_scan", read: "#", next: "q_acc", write: "#", move: "R"}
+
+  # ===== İKİNCİ 1'İ ARA =====
+  - {state: "q_pair", read: "X", next: "q_pair", write: "X", move: "R"}
+  # Çift bulundu: ikinci 1 → X
+  - {state: "q_pair", read: "1", next: "q_even", write: "X", move: "R"}
+  # Çift bulunamadı → tek kaldı: Y'yi de X yap, remainder=1
+  # Önce geri dön Y'yi X yap
+  - {state: "q_pair", read: "#", next: "q_fix_odd", write: "#", move: "L"}
+
+  # Tek kalan Y'yi X'e çevir
+  - {state: "q_fix_odd", read: "X", next: "q_fix_odd", write: "X", move: "L"}
+  - {state: "q_fix_odd", read: "Y", next: "q_go_hash_1", write: "X", move: "R"}
+
+  # #'e git ve remainder=1 yaz
+  - {state: "q_go_hash_1", read: "X", next: "q_go_hash_1", write: "X", move: "R"}
+  - {state: "q_go_hash_1", read: "#", next: "q_go_end_1", write: "#", move: "R"}
+
+  # ===== ÇİFT OK, SONRAKİ ÇİFTİ ARA =====
+  - {state: "q_even", read: "X", next: "q_even", write: "X", move: "R"}
+  - {state: "q_even", read: "1", next: "q_pair", write: "Y", move: "R"}
+  # Tüm 1'ler çiftlendi → remainder=0
+  - {state: "q_even", read: "#", next: "q_go_end_0", write: "#", move: "R"}
+
+  # ===== BINARY SONUNA 0 YAZ =====
+  - {state: "q_go_end_0", read: "0", next: "q_go_end_0", write: "0", move: "R"}
+  - {state: "q_go_end_0", read: "1", next: "q_go_end_0", write: "1", move: "R"}
+  - {state: "q_go_end_0", read: "B", next: "q_reset", write: "0", move: "L"}
+
+  # ===== BINARY SONUNA 1 YAZ =====
+  - {state: "q_go_end_1", read: "0", next: "q_go_end_1", write: "0", move: "R"}
+  - {state: "q_go_end_1", read: "1", next: "q_go_end_1", write: "1", move: "R"}
+  - {state: "q_go_end_1", read: "B", next: "q_reset", write: "1", move: "L"}
+
+  # ===== RESET: Y→1 çevir =====
+  - {state: "q_reset", read: "0", next: "q_reset", write: "0", move: "L"}
+  - {state: "q_reset", read: "1", next: "q_reset", write: "1", move: "L"}
+  - {state: "q_reset", read: "#", next: "q_reset2", write: "#", move: "L"}
+
+  - {state: "q_reset2", read: "Y", next: "q_reset2", write: "1", move: "L"}
+  - {state: "q_reset2", read: "X", next: "q_reset2", write: "X", move: "L"}
+  - {state: "q_reset2", read: "B", next: "q_scan", write: "B", move: "R"}

@@ -1,5 +1,71 @@
 import pytest
+import os
 from turinglab.tm_engine import TuringMachine
 
-def test_placeholder():
-    pass
+# --- Yardımcı ---
+MACHINES_DIR = os.path.join(os.path.dirname(__file__), "..", "machines")
+
+def load_machine(name):
+    path = os.path.join(MACHINES_DIR, name)
+    return TuringMachine.from_yaml(path)
+
+def get_binary_output(final_tape):
+    """Şeritten # sonrasındaki binary çıktıyı alır (LSB-first → normal binary)."""
+    if "#" not in final_tape:
+        return ""
+    binary_lsb = final_tape.split("#")[1].rstrip("B")
+    return binary_lsb[::-1]  # LSB-first → MSB-first
+
+
+# ============================================================
+# TM-1: Unary → Binary Çevirici
+# ============================================================
+
+class TestUnaryToBinary:
+    @pytest.fixture(autouse=True)
+    def setup(self):
+        self.tm = load_machine("unary_to_binary.yaml")
+
+    # --- Kabul testleri ---
+    def test_accept_three(self):
+        """111 (3) → binary 11"""
+        result = self.tm.run("111", max_steps=500)
+        assert result.accepted is True
+        assert get_binary_output(result.final_tape) == "11"
+
+    def test_accept_five(self):
+        """11111 (5) → binary 101"""
+        result = self.tm.run("11111", max_steps=500)
+        assert result.accepted is True
+        assert get_binary_output(result.final_tape) == "101"
+
+    # --- Ret testleri (geçersiz girdi → no_transition) ---
+    def test_reject_invalid_symbol_a(self):
+        """'a' geçersiz sembol → no_transition ile durur"""
+        result = self.tm.run("a", max_steps=500)
+        assert result.accepted is False
+
+    def test_reject_invalid_symbol_mixed(self):
+        """'110' geçersiz (0 input_alphabet'te yok) → no_transition"""
+        result = self.tm.run("110", max_steps=500)
+        assert result.accepted is False
+
+    # --- Kenar durum ---
+    def test_edge_empty_input(self):
+        """Boş girdi (0) → binary '0'"""
+        result = self.tm.run("", max_steps=500)
+        assert result.accepted is True
+        assert get_binary_output(result.final_tape) == "0"
+
+    # --- Ek doğrulama testleri ---
+    def test_single_one(self):
+        """1 (1) → binary 1"""
+        result = self.tm.run("1", max_steps=500)
+        assert result.accepted is True
+        assert get_binary_output(result.final_tape) == "1"
+
+    def test_power_of_two(self):
+        """11111111 (8) → binary 1000"""
+        result = self.tm.run("11111111", max_steps=5000)
+        assert result.accepted is True
+        assert get_binary_output(result.final_tape) == "1000"
