@@ -26,10 +26,10 @@ Bu liste, TuringLab Öğrenci El Kitabı'ndaki aşamalara göre projenin kolayca
 
 ## 📌 Hafta 2 (11 – 17 Mayıs): TM Tasarım Atölyesi (Bölüm 2)
 - [X] `machines/` dizini, `tests/test_machines.py` ve `docs/design_notes.md` dosyalarını oluştur.
-- [ ] **TM-1: Unary → Binary Çevirici (111 → 11)**
-  - [ ] `machines/unary_to_binary.yaml` dosyasını tasarla.
-  - [ ] `test_machines.py` dosyasına en az 5 adet test (2 kabul, 2 ret, 1 kenar durum) ekle.
-  - [ ] `design_notes.md` dosyasına strateji, durum sayısı, alfabe, karmaşıklık (Big-O) ve hata ayıklama hikayesini yaz.
+- [X] **TM-1: Unary → Binary Çevirici (111 → 11)**
+  - [X] `machines/unary_to_binary.yaml` dosyasını tasarla.
+  - [X] `test_machines.py` dosyasına en az 5 adet test (2 kabul, 2 ret, 1 kenar durum) ekle.
+  - [X] `design_notes.md` dosyasına strateji, durum sayısı, alfabe, karmaşıklık (Big-O) ve hata ayıklama hikayesini yaz.
 - [ ] **TM-2: İki İkili Sayıyı Karşılaştıran TM (Örn: 1011#1100)**
   - [ ] `machines/binary_compare.yaml` dosyasını tasarla (ilk sayı büyükse kabul, değilse ret).
   - [ ] `test_machines.py` dosyasına en az 5 adet test (2 kabul, 2 ret, 1 kenar durum) ekle.
