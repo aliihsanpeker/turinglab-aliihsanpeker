@@ -118,3 +118,45 @@ class TestBinaryCompare:
         result = self.tm.run("1a#0", max_steps=1000)
         assert result.accepted is False
 
+
+# ============================================================
+# TM-3: Dizgi Kopyalayıcı
+# ============================================================
+
+class TestStringCopy:
+    @pytest.fixture(autouse=True)
+    def setup(self):
+        self.tm = load_machine("string_copy.yaml")
+
+    # --- Kabul testleri ---
+    def test_accept_abba(self):
+        """abba -> abba#abba"""
+        result = self.tm.run("abba", max_steps=1000)
+        assert result.accepted is True
+        assert result.final_tape.strip("B") == "abba#abba"
+
+    def test_accept_ab(self):
+        """ab -> ab#ab"""
+        result = self.tm.run("ab", max_steps=1000)
+        assert result.accepted is True
+        assert result.final_tape.strip("B") == "ab#ab"
+
+    # --- Ret testleri ---
+    def test_reject_invalid_symbol_c(self):
+        """'c' girdi alfabesinde yok -> ret"""
+        result = self.tm.run("abbac", max_steps=1000)
+        assert result.accepted is False
+
+    def test_reject_mixed_invalid(self):
+        """'aba1b' geçersiz karakter -> ret"""
+        result = self.tm.run("aba1b", max_steps=1000)
+        assert result.accepted is False
+
+    # --- Kenar durum testleri ---
+    def test_edge_empty_input(self):
+        """Boş girdi -> #"""
+        result = self.tm.run("", max_steps=1000)
+        assert result.accepted is True
+        assert result.final_tape.strip("B") == "#"
+
+

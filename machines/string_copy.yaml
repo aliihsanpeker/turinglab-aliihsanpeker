@@ -1,10 +1,91 @@
+# Dizgi Kopyalayıcı Turing Makinesi
+# Girdi: w dizisi ({a, b}* üzerinde)
+# Çıktı: w#w dizisi (şeritte)
+#
+# Strateji:
+#   1. Boş girdi ise direkt q_acc durumuna geç ve # yaz.
+#   2. Şerit sonuna git ve # ayracını yerleştir.
+#   3. En sola geri dön.
+#   4. Karakterleri tek tek tarayıp geçici sembollerle işaretle (a -> X, b -> Y).
+#   5. İlgili karakteri (# sonrasındaki ilk boşluğa) kopyala.
+#   6. En son işaretlenen karaktere geri dön, bir sağa kaydır ve tekrarlat.
+#   7. Tüm karakterler kopyalandığında (scan aşamasında # görüldüğünde), işaretleri kaldır (X -> a, Y -> b).
+#   8. En sola dönüp kabul et (q_acc).
+
 name: "string_copy"
-description: "String Copy TM"
-states: []
-input_alphabet: []
-tape_alphabet: []
+description: "Dizgi Kopyalayıcı (w -> w#w)"
+
+states:
+  - "q_init"       # Başlangıç
+  - "q_seek_end"   # Şerit sonuna git
+  - "q_rewind"     # En sola geri dön
+  - "q_scan"       # Okunmamış karakteri ara
+  - "q_copy_a"     # 'a' karakterini sağa taşı
+  - "q_copy_b"     # 'b' karakterini sağa taşı
+  - "q_return_a"   # Kopyalamadan sonra geri dön
+  - "q_return_b"   # Kopyalamadan sonra geri dön
+  - "q_restore"    # İşaretleri temizle
+  - "q_acc"        # Kabul
+  - "q_rej"        # Ret
+
+input_alphabet: ["a", "b"]
+tape_alphabet: ["a", "b", "X", "Y", "#", "B"]
 blank: "B"
-start_state: ""
-accept_states: []
-reject_states: []
-transitions: []
+start_state: "q_init"
+accept_states: ["q_acc"]
+reject_states: ["q_rej"]
+
+transitions:
+  # ===== BAŞLANGIÇ VE BOŞ KONTROLÜ =====
+  - {state: "q_init", read: "a", next: "q_seek_end", write: "a", move: "R"}
+  - {state: "q_init", read: "b", next: "q_seek_end", write: "b", move: "R"}
+  - {state: "q_init", read: "B", next: "q_acc", write: "#", move: "L"}
+
+  # ===== ŞERİT SONUNA GİT =====
+  - {state: "q_seek_end", read: "a", next: "q_seek_end", write: "a", move: "R"}
+  - {state: "q_seek_end", read: "b", next: "q_seek_end", write: "b", move: "R"}
+  - {state: "q_seek_end", read: "B", next: "q_rewind", write: "#", move: "L"}
+
+  # ===== EN SOLA GERİ DÖN =====
+  - {state: "q_rewind", read: "a", next: "q_rewind", write: "a", move: "L"}
+  - {state: "q_rewind", read: "b", next: "q_rewind", write: "b", move: "L"}
+  - {state: "q_rewind", read: "#", next: "q_rewind", write: "#", move: "L"}
+  - {state: "q_rewind", read: "B", next: "q_scan", write: "B", move: "R"}
+
+  # ===== YENİ KARAKTER TARA =====
+  - {state: "q_scan", read: "X", next: "q_scan", write: "X", move: "R"}
+  - {state: "q_scan", read: "Y", next: "q_scan", write: "Y", move: "R"}
+  - {state: "q_scan", read: "a", next: "q_copy_a", write: "X", move: "R"}
+  - {state: "q_scan", read: "b", next: "q_copy_b", write: "Y", move: "R"}
+  - {state: "q_scan", read: "#", next: "q_restore", write: "#", move: "L"}
+
+  # ===== 'a' TAŞIMA =====
+  - {state: "q_copy_a", read: "a", next: "q_copy_a", write: "a", move: "R"}
+  - {state: "q_copy_a", read: "b", next: "q_copy_a", write: "b", move: "R"}
+  - {state: "q_copy_a", read: "#", next: "q_copy_a", write: "#", move: "R"}
+  - {state: "q_copy_a", read: "B", next: "q_return_a", write: "a", move: "L"}
+
+  # ===== 'b' TAŞIMA =====
+  - {state: "q_copy_b", read: "a", next: "q_copy_b", write: "a", move: "R"}
+  - {state: "q_copy_b", read: "b", next: "q_copy_b", write: "b", move: "R"}
+  - {state: "q_copy_b", read: "#", next: "q_copy_b", write: "#", move: "R"}
+  - {state: "q_copy_b", read: "B", next: "q_return_b", write: "b", move: "L"}
+
+  # ===== GERİ DÖNÜŞ (a) =====
+  - {state: "q_return_a", read: "a", next: "q_return_a", write: "a", move: "L"}
+  - {state: "q_return_a", read: "b", next: "q_return_a", write: "b", move: "L"}
+  - {state: "q_return_a", read: "#", next: "q_return_a", write: "#", move: "L"}
+  - {state: "q_return_a", read: "X", next: "q_scan", write: "X", move: "R"}
+  - {state: "q_return_a", read: "Y", next: "q_scan", write: "Y", move: "R"}
+
+  # ===== GERİ DÖNÜŞ (b) =====
+  - {state: "q_return_b", read: "a", next: "q_return_b", write: "a", move: "L"}
+  - {state: "q_return_b", read: "b", next: "q_return_b", write: "b", move: "L"}
+  - {state: "q_return_b", read: "#", next: "q_return_b", write: "#", move: "L"}
+  - {state: "q_return_b", read: "X", next: "q_scan", write: "X", move: "R"}
+  - {state: "q_return_b", read: "Y", next: "q_scan", write: "Y", move: "R"}
+
+  # ===== TEMİZLEME VE GERİ YAZMA =====
+  - {state: "q_restore", read: "X", next: "q_restore", write: "a", move: "L"}
+  - {state: "q_restore", read: "Y", next: "q_restore", write: "b", move: "L"}
+  - {state: "q_restore", read: "B", next: "q_acc", write: "B", move: "R"}

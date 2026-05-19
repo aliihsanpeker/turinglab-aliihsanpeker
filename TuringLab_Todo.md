@@ -34,10 +34,10 @@ Bu liste, TuringLab Öğrenci El Kitabı'ndaki aşamalara göre projenin kolayca
   - [X] `machines/binary_compare.yaml` dosyasını tasarla (ilk sayı büyükse kabul, değilse ret).
   - [X] `test_machines.py` dosyasına en az 5 adet test (2 kabul, 2 ret, 1 kenar durum) ekle.
   - [X] `design_notes.md` dosyasına strateji, durum sayısı, vb. gerekli bilgileri ekle.
-- [ ] **TM-3: Dizgi Kopyalayıcı (abba → abba#abba)**
-  - [ ] `machines/string_copy.yaml` dosyasını tasarla.
-  - [ ] `test_machines.py` dosyasına en az 5 adet test (2 kabul, 2 ret, 1 kenar durum) ekle.
-  - [ ] `design_notes.md` dosyasına strateji, durum sayısı, vb. gerekli bilgileri ekle.
+- [X] **TM-3: Dizgi Kopyalayıcı (abba → abba#abba)**
+  - [X] `machines/string_copy.yaml` dosyasını tasarla.
+  - [X] `test_machines.py` dosyasına en az 5 adet test (2 kabul, 2 ret, 1 kenar durum) ekle.
+  - [X] `design_notes.md` dosyasına strateji, durum sayısı, vb. gerekli bilgileri ekle.
 - [ ] **TM-4: Öğrenci Seçimi (Kendi Tasarımın)**
   - [ ] El kitabındaki seçeneklerden birini (örn: 4'e bölünebilirlik, anagram, parantez kontrolü) seç ve `machines/student_choice.yaml` olarak tasarla.
   - [ ] `test_machines.py` dosyasına en az 5 adet test (2 kabul, 2 ret, 1 kenar durum) ekle.

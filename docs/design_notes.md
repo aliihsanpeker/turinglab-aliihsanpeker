@@ -108,3 +108,52 @@ Unary sayıyı binary'ye çevirmek için klasik bölme algoritması kullanılır
   Farklı uzunluktaki girdilerde (örn. `0010#01`) basamak sayısı az olan taraf bittiğinde doğrudan diğer tarafı daha büyük saymak yanlıştır, çünkü kalan basamaklar sadece `0`'lardan oluşabilir.
 - **Çözüm:** `q_A_empty_*` ve `q_B_empty_*` durumları tasarlanarak, basamağı biten tarafın ardından diğer tarafın kalan basamaklarında en az bir adet `1` olup olmadığı (yani sayısal değeri artırıp artırmadığı) kontrol edildi. Bu sayede öncü sıfırlar mükemmel şekilde tolere edildi.
 
+## TM-3: Dizgi Kopyalayıcı (w -> w#w)
+
+### Strateji
+**Karakter Karakter İşaretleme ve Sağa Taşıma**
+
+Dizgiyi kopyalamak için her bir karakteri sırayla okuyup kopyalayacağımız yere taşımamız ve orijinal karakterleri bozmamak adına geçici işaretler kullanmamız gerekir:
+1. **Boş Girdi:** Eğer girdi boşsa doğrudan `q_acc` durumuna geçerek şeride sadece `#` yazarız.
+2. **Ayraç Ekleme:** Boş olmayan girdi durumunda şerit sonuna gidilerek `#` (ayraç) sembolü eklenir ve en sola dönülür.
+3. **İşaretleme ve Kopyalama (Scan & Copy):** Soldan sağa taranarak ilk okunmamış karakter bulunur:
+   - Eğer `a` ise, `X` ile işaretlenip `q_copy_a` durumuna geçilir.
+   - Eğer `b` ise, `Y` ile işaretlenip `q_copy_b` durumuna geçilir.
+   - Şeridin en sonuna (ilk boş `B` hücresine) gidilerek ilgili karakter (`a` veya `b`) yazılır.
+4. **Geri Dönüş (Return):** Kopyalama yapıldıktan sonra sola doğru gidilerek en son işaretlenen karakter (`X` veya `Y`) bulunur, kafanın konumu bir sağa kaydırılır ve sonraki karakter için işlem tekrarlanır.
+5. **Geri Yükleme (Restore):** Tüm karakterler başarıyla kopyalanıp `q_scan` durumunda `#` ayracına ulaşıldığında, sola gidilerek tüm geçici işaretler (`X -> a`, `Y -> b`) eski haline döndürülür ve kabul durumuna (`q_acc`) geçilir.
+
+### Durum Sayısı
+**11 durum** kullanılmıştır:
+
+| Durum | Görev |
+|-------|-------|
+| `q_init` | Başlangıç, boş girdi kontrolü |
+| `q_seek_end` | Şerit sonuna git ve `#` koy |
+| `q_rewind` | En sola geri dön |
+| `q_scan` | İlk okunmamış karakteri ara veya restorasyona geç |
+| `q_copy_a` | `'a'` karakterini sağa taşı ve ilk boşluğa yaz |
+| `q_copy_b` | `'b'` karakterini sağa taşı ve ilk boşluğa yaz |
+| `q_return_a` | `'a'` kopyalandıktan sonra sola dön ve son işaretli karakteri bul |
+| `q_return_b` | `'b'` kopyalandıktan sonra sola dön ve son işaretli karakteri bul |
+| `q_restore` | İşaretleri temizle (`X -> a`, `Y -> b`) |
+| `q_acc` / `q_rej` | Kabul / Ret durumları |
+
+### Alfabe
+- **Girdi alfabesi:** `{a, b}`
+- **Şerit alfabesi:** `{a, b, X, Y, #, B}`
+  - `X`: Kopyalanmış `'a'` işareti
+  - `Y`: Kopyalanmış `'b'` işareti
+  - `#`: Ayrac sembolü
+  - `B`: Boşluk sembolü (Blank)
+
+### Karmaşıklık (Big-O)
+- **Zaman:** $O(n^2)$ — $n$ adet karakterin her biri için şeridin sonuna git-gel yapılır. Her git-gel işlemi $O(n)$ adım sürer, bu nedenle toplam zaman $O(n^2)$ olur.
+- **Alan:** $O(n)$ — Şerit uzunluğu kopyalanmış dizgi ile birlikte $2n + 1$ boyutuna ulaşır.
+
+### Hata Ayıklama Hikayesi
+- **1. Sorun: Sol Sınırda Kafa Taşması:**
+  Geri dönüşlerde en sola dönerken kafa 0. indeksin soluna geçtiğinde şerit motorunun `B` (boşluk) eklemesiyle sol sınırda `B` sembolleri birikiyordu. `q_restore` durumunda geri dönerken sol sınırı kaçırmamak gerekiyordu.
+- **Çözüm:** `q_restore` durumunda sola doğru ilerlerken en soldaki `B` sembolünü okuduğumuzda işlemin bittiğini anlarız ve kafayı bir sağa kaydırıp `q_acc` durumuna geçeriz. Bu sayede kafa doğru konumda kabul eder ve şerit temiz kalır.
+
+
