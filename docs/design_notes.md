@@ -59,3 +59,52 @@ Unary sayıyı binary'ye çevirmek için klasik bölme algoritması kullanılır
 
 **3. Doğrulama:**
 `verbose=True` ile adım adım izlenerek 0-8 arası tüm sayılar doğrulandı. Örnek: `111 (3) → #11` (LSB-first: 11 = binary 11 = 3 ✓).
+
+## TM-2: İki İkili Sayıyı Karşılaştıran TM (A > B)
+
+### Strateji
+**Sağdan Sola (LSB'den MSB'ye) Eşleştirme ve Durum Hafızası**
+
+İki ikili sayıyı ($A$ ve $B$) karşılaştırmak için sayılar üzerinde sola/sağa kaydırma veya eşitleme yapmadan doğrudan sağdan sola basamak eşleştirmesi kullanılır:
+- Başlangıçta `#` sembolü bulunur ve ilk durum `q_eq_seek_A` (yani $A = B$ varsayımıyla) olarak ayarlanır.
+- Her döngüde $A$'nın en sağdaki taranmamış basamağı bulunur ve okunarak sırasıyla `0` için `X`, `1` için `Y` ile işaretlenir.
+- Ardından $B$'nin en sağdaki taranmamış basamağı bulunur ve okunarak `0` için `U`, `1` için `V` ile işaretlenir.
+- Karşılaştırılan en son basamaklara göre güncel ilişki güncellenir:
+  - $A_i = 1, B_i = 0$ ise $\rightarrow$ `q_gt` (Greater Than / $A > B$) durum grubuna geçilir.
+  - $A_i = 0, B_i = 1$ ise $\rightarrow$ `q_le` (Less or Equal / $A \le B$) durum grubuna geçilir.
+  - $A_i = B_i$ ise $\rightarrow$ Mevcut ilişki grubu (eq, gt veya le) korunur.
+- Basamak sayılarının farklı olması durumu (Örn. öncü sıfırlar veya farklı uzunluklar):
+  - **B'nin basamağı biterse:** $A$'nın taranmamış basamaklarında hiç `1` olup olmadığı taranır. Varsa $A > B$ (Kabul), yoksa son durum grubuna göre karar verilir (eğer `gt` grubunda bittiyse kabul, `eq` veya `le` ise ret).
+  - **A'nın basamağı biterse:** $B$'nin taranmamış basamaklarında hiç `1` olup olmadığı taranır. Varsa $A > B$ yanlıştır (Ret), yoksa son durum grubuna göre karar verilir.
+
+### Durum Sayısı
+**28 durum** kullanılmıştır:
+
+| Durum | Görev |
+|-------|-------|
+| `q_init` | Başlangıç, `#` konumunu bulma |
+| `q_eq_*` | `eq` (Eşitlik) durum grubu ve basamak eşleştirme |
+| `q_gt_*` | `gt` ($A > B$) durum grubu ve basamak eşleştirme |
+| `q_le_*` | `le` ($A \le B$) durum grubu ve basamak eşleştirme |
+| `q_B_empty_*` | $B$'nin basamakları tükendiğinde $A$'nın kalan basamaklarını tarama |
+| `q_A_empty_*` | $A$'nın basamakları tükendiğinde $B$'nın kalan basamaklarını tarama |
+| `q_acc` / `q_rej` | Kabul / Ret durumları |
+
+### Alfabe
+- **Girdi alfabesi:** `{0, 1, #}`
+- **Şerit alfabesi:** `{0, 1, #, X, Y, U, V, B}`
+  - `X`: $A$'dan taranmış `0`
+  - `Y`: $A$'dan taranmış `1`
+  - `U`: $B$'den taranmış `0`
+  - `V`: $B$'den taranmış `1`
+  - `#`: Ayrac sembolü
+
+### Karmaşıklık (Big-O)
+- **Zaman:** $O(n^2)$ — Her basamak eşleştirmesinde şerit üzerinde $O(n)$ git-gel yapılır ve $O(n)$ basamak vardır.
+- **Alan:** $O(n)$ — Şerit üzerinde ek alan kullanılmaz, girdinin kendi boyutu kadar alan harcanır.
+
+### Hata Ayıklama Hikayesi
+- **1. Sorun: Öncü Sıfırların Karşılaştırılması:**
+  Farklı uzunluktaki girdilerde (örn. `0010#01`) basamak sayısı az olan taraf bittiğinde doğrudan diğer tarafı daha büyük saymak yanlıştır, çünkü kalan basamaklar sadece `0`'lardan oluşabilir.
+- **Çözüm:** `q_A_empty_*` ve `q_B_empty_*` durumları tasarlanarak, basamağı biten tarafın ardından diğer tarafın kalan basamaklarında en az bir adet `1` olup olmadığı (yani sayısal değeri artırıp artırmadığı) kontrol edildi. Bu sayede öncü sıfırlar mükemmel şekilde tolere edildi.
+

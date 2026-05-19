@@ -1,10 +1,267 @@
+# İki İkili Sayıyı Karşılaştıran Turing Makinesi
+# Girdi: İki binary sayı (örn: "1011#1100")
+# Kabul: İlk sayı büyükse (A > B) kabul, değilse ret.
+#
+# Strateji: Sağdan sola (LSB'den MSB'ye) eşleştirme ve durum hafızası.
+#   1. Başlangıçta '#' sembolünü bul ve q_eq_seek_A durumuna geç (başlangıçta A=B varsayılır).
+#   2. Her adımda A'nın en sağdaki taranmamış basamağını oku (X veya Y ile işaretle).
+#   3. Sonra B'nin en sağdaki taranmamış basamağını oku (U veya V ile işaretle).
+#   4. Karşılaştırılan basamaklara göre ilişkiyi güncelle:
+#      - A_i = 1, B_i = 0 ise -> q_gt (A > B) durum grubuna geç.
+#      - A_i = 0, B_i = 1 ise -> q_le (A < B) durum grubuna geç.
+#      - A_i = B_i ise -> Mevcut ilişkiyi (eq, gt veya le) koru.
+#   5. Biri diğerinden önce biterse:
+#      - B önce biterse: A'da kalan basamaklarda '1' var mı diye kontrol et. Varsa kabul, yoksa eski duruma göre kabul/ret.
+#      - A önce biterse: B'de kalan basamaklarda '1' var mı diye kontrol et. Varsa ret, yoksa eski duruma göre kabul/ret.
+#   6. İkisi aynı anda biterse: Son ilişki 'gt' ise kabul, 'eq' veya 'le' ise ret.
+
 name: "binary_compare"
-description: "Binary Compare TM"
-states: []
-input_alphabet: []
-tape_alphabet: []
+description: "İki binary sayıyı karşılaştırır (A > B ise kabul)"
+
+states:
+  - "q_init"
+  # TRACK: EQUAL (eq)
+  - "q_eq_seek_A"
+  - "q_eq_read_0"
+  - "q_eq_read_1"
+  - "q_eq_check_B_for_0"
+  - "q_eq_check_B_for_1"
+  - "q_eq_go_to_hash"
+  # TRACK: GREATER THAN (gt)
+  - "q_gt_seek_A"
+  - "q_gt_read_0"
+  - "q_gt_read_1"
+  - "q_gt_check_B_for_0"
+  - "q_gt_check_B_for_1"
+  - "q_gt_go_to_hash"
+  # TRACK: LESS THAN (le)
+  - "q_le_seek_A"
+  - "q_le_read_0"
+  - "q_le_read_1"
+  - "q_le_check_B_for_0"
+  - "q_le_check_B_for_1"
+  - "q_le_go_to_hash"
+  # B IS EMPTY (A has more digits)
+  - "q_B_empty_from_eq"
+  - "q_B_empty_from_gt"
+  - "q_B_empty_from_le"
+  # A IS EMPTY (B has more digits)
+  - "q_A_empty_from_eq"
+  - "q_A_empty_from_gt"
+  - "q_A_empty_from_le"
+  - "q_A_empty_check_B_from_eq"
+  - "q_A_empty_check_B_from_gt"
+  - "q_A_empty_check_B_from_le"
+  # HALT STATES
+  - "q_acc"
+  - "q_rej"
+
+input_alphabet: ["0", "1", "#"]
+tape_alphabet: ["0", "1", "#", "X", "Y", "U", "V", "B"]
 blank: "B"
-start_state: ""
-accept_states: []
-reject_states: []
-transitions: []
+start_state: "q_init"
+accept_states: ["q_acc"]
+reject_states: ["q_rej"]
+
+transitions:
+  # ===== BAŞLANGIÇ (INITIALIZATION) =====
+  # '#' sembolünü bulana kadar sağa git
+  - {state: "q_init", read: "0", next: "q_init", write: "0", move: "R"}
+  - {state: "q_init", read: "1", next: "q_init", write: "1", move: "R"}
+  - {state: "q_init", read: "#", next: "q_eq_seek_A", write: "#", move: "L"}
+  - {state: "q_init", read: "B", next: "q_rej", write: "B", move: "L"}
+
+  # ===== TRACK: EQUAL (eq) =====
+  # A'nın en sağdaki işaretsiz basamağını ara
+  - {state: "q_eq_seek_A", read: "X", next: "q_eq_seek_A", write: "X", move: "L"}
+  - {state: "q_eq_seek_A", read: "Y", next: "q_eq_seek_A", write: "Y", move: "L"}
+  - {state: "q_eq_seek_A", read: "0", next: "q_eq_read_0", write: "X", move: "R"}
+  - {state: "q_eq_seek_A", read: "1", next: "q_eq_read_1", write: "Y", move: "R"}
+  - {state: "q_eq_seek_A", read: "B", next: "q_A_empty_from_eq", write: "B", move: "R"}
+
+  # A'dan 0 okundu, B'nin işaretsiz kısmının sonuna git
+  - {state: "q_eq_read_0", read: "X", next: "q_eq_read_0", write: "X", move: "R"}
+  - {state: "q_eq_read_0", read: "Y", next: "q_eq_read_0", write: "Y", move: "R"}
+  - {state: "q_eq_read_0", read: "#", next: "q_eq_read_0", write: "#", move: "R"}
+  - {state: "q_eq_read_0", read: "0", next: "q_eq_read_0", write: "0", move: "R"}
+  - {state: "q_eq_read_0", read: "1", next: "q_eq_read_0", write: "1", move: "R"}
+  - {state: "q_eq_read_0", read: "U", next: "q_eq_check_B_for_0", write: "U", move: "L"}
+  - {state: "q_eq_read_0", read: "V", next: "q_eq_check_B_for_0", write: "V", move: "L"}
+  - {state: "q_eq_read_0", read: "B", next: "q_eq_check_B_for_0", write: "B", move: "L"}
+
+  # A'dan 1 okundu, B'nin işaretsiz kısmının sonuna git
+  - {state: "q_eq_read_1", read: "X", next: "q_eq_read_1", write: "X", move: "R"}
+  - {state: "q_eq_read_1", read: "Y", next: "q_eq_read_1", write: "Y", move: "R"}
+  - {state: "q_eq_read_1", read: "#", next: "q_eq_read_1", write: "#", move: "R"}
+  - {state: "q_eq_read_1", read: "0", next: "q_eq_read_1", write: "0", move: "R"}
+  - {state: "q_eq_read_1", read: "1", next: "q_eq_read_1", write: "1", move: "R"}
+  - {state: "q_eq_read_1", read: "U", next: "q_eq_check_B_for_1", write: "U", move: "L"}
+  - {state: "q_eq_read_1", read: "V", next: "q_eq_check_B_for_1", write: "V", move: "L"}
+  - {state: "q_eq_read_1", read: "B", next: "q_eq_check_B_for_1", write: "B", move: "L"}
+
+  # A'dan 0 okunduğunda B'nin basamağını kontrol et
+  - {state: "q_eq_check_B_for_0", read: "0", next: "q_eq_go_to_hash", write: "U", move: "L"}
+  - {state: "q_eq_check_B_for_0", read: "1", next: "q_le_go_to_hash", write: "V", move: "L"}
+  - {state: "q_eq_check_B_for_0", read: "#", next: "q_B_empty_from_eq", write: "#", move: "L"}
+
+  # A'dan 1 okunduğunda B'nin basamağını kontrol et
+  - {state: "q_eq_check_B_for_1", read: "0", next: "q_gt_go_to_hash", write: "U", move: "L"}
+  - {state: "q_eq_check_B_for_1", read: "1", next: "q_eq_go_to_hash", write: "V", move: "L"}
+  - {state: "q_eq_check_B_for_1", read: "#", next: "q_acc", write: "#", move: "L"}
+
+  # EQ Track için #'e geri dön
+  - {state: "q_eq_go_to_hash", read: "0", next: "q_eq_go_to_hash", write: "0", move: "L"}
+  - {state: "q_eq_go_to_hash", read: "1", next: "q_eq_go_to_hash", write: "1", move: "L"}
+  - {state: "q_eq_go_to_hash", read: "U", next: "q_eq_go_to_hash", write: "U", move: "L"}
+  - {state: "q_eq_go_to_hash", read: "V", next: "q_eq_go_to_hash", write: "V", move: "L"}
+  - {state: "q_eq_go_to_hash", read: "#", next: "q_eq_seek_A", write: "#", move: "L"}
+
+  # ===== TRACK: GREATER THAN (gt) =====
+  # A'nın en sağdaki işaretsiz basamağını ara
+  - {state: "q_gt_seek_A", read: "X", next: "q_gt_seek_A", write: "X", move: "L"}
+  - {state: "q_gt_seek_A", read: "Y", next: "q_gt_seek_A", write: "Y", move: "L"}
+  - {state: "q_gt_seek_A", read: "0", next: "q_gt_read_0", write: "X", move: "R"}
+  - {state: "q_gt_seek_A", read: "1", next: "q_gt_read_1", write: "Y", move: "R"}
+  - {state: "q_gt_seek_A", read: "B", next: "q_A_empty_from_gt", write: "B", move: "R"}
+
+  # A'dan 0 okundu, B'nin işaretsiz kısmının sonuna git
+  - {state: "q_gt_read_0", read: "X", next: "q_gt_read_0", write: "X", move: "R"}
+  - {state: "q_gt_read_0", read: "Y", next: "q_gt_read_0", write: "Y", move: "R"}
+  - {state: "q_gt_read_0", read: "#", next: "q_gt_read_0", write: "#", move: "R"}
+  - {state: "q_gt_read_0", read: "0", next: "q_gt_read_0", write: "0", move: "R"}
+  - {state: "q_gt_read_0", read: "1", next: "q_gt_read_0", write: "1", move: "R"}
+  - {state: "q_gt_read_0", read: "U", next: "q_gt_check_B_for_0", write: "U", move: "L"}
+  - {state: "q_gt_read_0", read: "V", next: "q_gt_check_B_for_0", write: "V", move: "L"}
+  - {state: "q_gt_read_0", read: "B", next: "q_gt_check_B_for_0", write: "B", move: "L"}
+
+  # A'dan 1 okundu, B'nin işaretsiz kısmının sonuna git
+  - {state: "q_gt_read_1", read: "X", next: "q_gt_read_1", write: "X", move: "R"}
+  - {state: "q_gt_read_1", read: "Y", next: "q_gt_read_1", write: "Y", move: "R"}
+  - {state: "q_gt_read_1", read: "#", next: "q_gt_read_1", write: "#", move: "R"}
+  - {state: "q_gt_read_1", read: "0", next: "q_gt_read_1", write: "0", move: "R"}
+  - {state: "q_gt_read_1", read: "1", next: "q_gt_read_1", write: "1", move: "R"}
+  - {state: "q_gt_read_1", read: "U", next: "q_gt_check_B_for_1", write: "U", move: "L"}
+  - {state: "q_gt_read_1", read: "V", next: "q_gt_check_B_for_1", write: "V", move: "L"}
+  - {state: "q_gt_read_1", read: "B", next: "q_gt_check_B_for_1", write: "B", move: "L"}
+
+  # A'dan 0 okunduğunda B'nin basamağını kontrol et
+  - {state: "q_gt_check_B_for_0", read: "0", next: "q_gt_go_to_hash", write: "U", move: "L"}
+  - {state: "q_gt_check_B_for_0", read: "1", next: "q_le_go_to_hash", write: "V", move: "L"}
+  - {state: "q_gt_check_B_for_0", read: "#", next: "q_B_empty_from_gt", write: "#", move: "L"}
+
+  # A'dan 1 okunduğunda B'nin basamağını kontrol et
+  - {state: "q_gt_check_B_for_1", read: "0", next: "q_gt_go_to_hash", write: "U", move: "L"}
+  - {state: "q_gt_check_B_for_1", read: "1", next: "q_gt_go_to_hash", write: "V", move: "L"}
+  - {state: "q_gt_check_B_for_1", read: "#", next: "q_acc", write: "#", move: "L"}
+
+  # GT Track için #'e geri dön
+  - {state: "q_gt_go_to_hash", read: "0", next: "q_gt_go_to_hash", write: "0", move: "L"}
+  - {state: "q_gt_go_to_hash", read: "1", next: "q_gt_go_to_hash", write: "1", move: "L"}
+  - {state: "q_gt_go_to_hash", read: "U", next: "q_gt_go_to_hash", write: "U", move: "L"}
+  - {state: "q_gt_go_to_hash", read: "V", next: "q_gt_go_to_hash", write: "V", move: "L"}
+  - {state: "q_gt_go_to_hash", read: "#", next: "q_gt_seek_A", write: "#", move: "L"}
+
+  # ===== TRACK: LESS THAN (le) =====
+  # A'nın en sağdaki işaretsiz basamağını ara
+  - {state: "q_le_seek_A", read: "X", next: "q_le_seek_A", write: "X", move: "L"}
+  - {state: "q_le_seek_A", read: "Y", next: "q_le_seek_A", write: "Y", move: "L"}
+  - {state: "q_le_seek_A", read: "0", next: "q_le_read_0", write: "X", move: "R"}
+  - {state: "q_le_seek_A", read: "1", next: "q_le_read_1", write: "Y", move: "R"}
+  - {state: "q_le_seek_A", read: "B", next: "q_A_empty_from_le", write: "B", move: "R"}
+
+  # A'dan 0 okundu, B'nin işaretsiz kısmının sonuna git
+  - {state: "q_le_read_0", read: "X", next: "q_le_read_0", write: "X", move: "R"}
+  - {state: "q_le_read_0", read: "Y", next: "q_le_read_0", write: "Y", move: "R"}
+  - {state: "q_le_read_0", read: "#", next: "q_le_read_0", write: "#", move: "R"}
+  - {state: "q_le_read_0", read: "0", next: "q_le_read_0", write: "0", move: "R"}
+  - {state: "q_le_read_0", read: "1", next: "q_le_read_0", write: "1", move: "R"}
+  - {state: "q_le_read_0", read: "U", next: "q_le_check_B_for_0", write: "U", move: "L"}
+  - {state: "q_le_read_0", read: "V", next: "q_le_check_B_for_0", write: "V", move: "L"}
+  - {state: "q_le_read_0", read: "B", next: "q_le_check_B_for_0", write: "B", move: "L"}
+
+  # A'dan 1 okundu, B'nin işaretsiz kısmının sonuna git
+  - {state: "q_le_read_1", read: "X", next: "q_le_read_1", write: "X", move: "R"}
+  - {state: "q_le_read_1", read: "Y", next: "q_le_read_1", write: "Y", move: "R"}
+  - {state: "q_le_read_1", read: "#", next: "q_le_read_1", write: "#", move: "R"}
+  - {state: "q_le_read_1", read: "0", next: "q_le_read_1", write: "0", move: "R"}
+  - {state: "q_le_read_1", read: "1", next: "q_le_read_1", write: "1", move: "R"}
+  - {state: "q_le_read_1", read: "U", next: "q_le_check_B_for_1", write: "U", move: "L"}
+  - {state: "q_le_read_1", read: "V", next: "q_le_check_B_for_1", write: "V", move: "L"}
+  - {state: "q_le_read_1", read: "B", next: "q_le_check_B_for_1", write: "B", move: "L"}
+
+  # A'dan 0 okunduğunda B'nin basamağını kontrol et
+  - {state: "q_le_check_B_for_0", read: "0", next: "q_le_go_to_hash", write: "U", move: "L"}
+  - {state: "q_le_check_B_for_0", read: "1", next: "q_le_go_to_hash", write: "V", move: "L"}
+  - {state: "q_le_check_B_for_0", read: "#", next: "q_B_empty_from_le", write: "#", move: "L"}
+
+  # A'dan 1 okunduğunda B'nin basamağını kontrol et
+  - {state: "q_le_check_B_for_1", read: "0", next: "q_gt_go_to_hash", write: "U", move: "L"}
+  - {state: "q_le_check_B_for_1", read: "1", next: "q_le_go_to_hash", write: "V", move: "L"}
+  - {state: "q_le_check_B_for_1", read: "#", next: "q_acc", write: "#", move: "L"}
+
+  # LE Track için #'e geri dön
+  - {state: "q_le_go_to_hash", read: "0", next: "q_le_go_to_hash", write: "0", move: "L"}
+  - {state: "q_le_go_to_hash", read: "1", next: "q_le_go_to_hash", write: "1", move: "L"}
+  - {state: "q_le_go_to_hash", read: "U", next: "q_le_go_to_hash", write: "U", move: "L"}
+  - {state: "q_le_go_to_hash", read: "V", next: "q_le_go_to_hash", write: "V", move: "L"}
+  - {state: "q_le_go_to_hash", read: "#", next: "q_le_seek_A", write: "#", move: "L"}
+
+  # ===== B IS EMPTY (A'nın basamağı fazla) =====
+  # A'nın kalan basamaklarında '1' var mı diye kontrol et.
+
+  # Case: eq durumundaydık
+  - {state: "q_B_empty_from_eq", read: "X", next: "q_B_empty_from_eq", write: "X", move: "L"}
+  - {state: "q_B_empty_from_eq", read: "Y", next: "q_B_empty_from_eq", write: "Y", move: "L"}
+  - {state: "q_B_empty_from_eq", read: "0", next: "q_B_empty_from_eq", write: "0", move: "L"}
+  - {state: "q_B_empty_from_eq", read: "1", next: "q_acc", write: "1", move: "L"}
+  - {state: "q_B_empty_from_eq", read: "B", next: "q_rej", write: "B", move: "R"}
+
+  # Case: gt durumundaydık
+  - {state: "q_B_empty_from_gt", read: "X", next: "q_B_empty_from_gt", write: "X", move: "L"}
+  - {state: "q_B_empty_from_gt", read: "Y", next: "q_B_empty_from_gt", write: "Y", move: "L"}
+  - {state: "q_B_empty_from_gt", read: "0", next: "q_B_empty_from_gt", write: "0", move: "L"}
+  - {state: "q_B_empty_from_gt", read: "1", next: "q_acc", write: "1", move: "L"}
+  - {state: "q_B_empty_from_gt", read: "B", next: "q_acc", write: "B", move: "R"}
+
+  # Case: le durumundaydık
+  - {state: "q_B_empty_from_le", read: "X", next: "q_B_empty_from_le", write: "X", move: "L"}
+  - {state: "q_B_empty_from_le", read: "Y", next: "q_B_empty_from_le", write: "Y", move: "L"}
+  - {state: "q_B_empty_from_le", read: "0", next: "q_B_empty_from_le", write: "0", move: "L"}
+  - {state: "q_B_empty_from_le", read: "1", next: "q_acc", write: "1", move: "L"}
+  - {state: "q_B_empty_from_le", read: "B", next: "q_rej", write: "B", move: "R"}
+
+  # ===== A IS EMPTY (B'nin basamağı fazla) =====
+  # B'nin kalan basamaklarında '1' var mı diye kontrol et.
+
+  # Case: eq durumundaydık
+  - {state: "q_A_empty_from_eq", read: "X", next: "q_A_empty_from_eq", write: "X", move: "R"}
+  - {state: "q_A_empty_from_eq", read: "Y", next: "q_A_empty_from_eq", write: "Y", move: "R"}
+  - {state: "q_A_empty_from_eq", read: "#", next: "q_A_empty_check_B_from_eq", write: "#", move: "R"}
+
+  - {state: "q_A_empty_check_B_from_eq", read: "0", next: "q_A_empty_check_B_from_eq", write: "0", move: "R"}
+  - {state: "q_A_empty_check_B_from_eq", read: "1", next: "q_rej", write: "1", move: "L"}
+  - {state: "q_A_empty_check_B_from_eq", read: "U", next: "q_rej", write: "U", move: "L"}
+  - {state: "q_A_empty_check_B_from_eq", read: "V", next: "q_rej", write: "V", move: "L"}
+  - {state: "q_A_empty_check_B_from_eq", read: "B", next: "q_rej", write: "B", move: "L"}
+
+  # Case: gt durumundaydık
+  - {state: "q_A_empty_from_gt", read: "X", next: "q_A_empty_from_gt", write: "X", move: "R"}
+  - {state: "q_A_empty_from_gt", read: "Y", next: "q_A_empty_from_gt", write: "Y", move: "R"}
+  - {state: "q_A_empty_from_gt", read: "#", next: "q_A_empty_check_B_from_gt", write: "#", move: "R"}
+
+  - {state: "q_A_empty_check_B_from_gt", read: "0", next: "q_A_empty_check_B_from_gt", write: "0", move: "R"}
+  - {state: "q_A_empty_check_B_from_gt", read: "1", next: "q_rej", write: "1", move: "L"}
+  - {state: "q_A_empty_check_B_from_gt", read: "U", next: "q_acc", write: "U", move: "L"}
+  - {state: "q_A_empty_check_B_from_gt", read: "V", next: "q_acc", write: "V", move: "L"}
+  - {state: "q_A_empty_check_B_from_gt", read: "B", next: "q_acc", write: "B", move: "L"}
+
+  # Case: le durumundaydık
+  - {state: "q_A_empty_from_le", read: "X", next: "q_A_empty_from_le", write: "X", move: "R"}
+  - {state: "q_A_empty_from_le", read: "Y", next: "q_A_empty_from_le", write: "Y", move: "R"}
+  - {state: "q_A_empty_from_le", read: "#", next: "q_A_empty_check_B_from_le", write: "#", move: "R"}
+
+  - {state: "q_A_empty_check_B_from_le", read: "0", next: "q_A_empty_check_B_from_le", write: "0", move: "R"}
+  - {state: "q_A_empty_check_B_from_le", read: "1", next: "q_rej", write: "1", move: "L"}
+  - {state: "q_A_empty_check_B_from_le", read: "U", next: "q_rej", write: "U", move: "L"}
+  - {state: "q_A_empty_check_B_from_le", read: "V", next: "q_rej", write: "V", move: "L"}
+  - {state: "q_A_empty_check_B_from_le", read: "B", next: "q_rej", write: "B", move: "L"}

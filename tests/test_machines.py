@@ -69,3 +69,52 @@ class TestUnaryToBinary:
         result = self.tm.run("11111111", max_steps=5000)
         assert result.accepted is True
         assert get_binary_output(result.final_tape) == "1000"
+
+
+# ============================================================
+# TM-2: İki İkili Sayıyı Karşılaştıran TM
+# ============================================================
+
+class TestBinaryCompare:
+    @pytest.fixture(autouse=True)
+    def setup(self):
+        self.tm = load_machine("binary_compare.yaml")
+
+    # --- Kabul testleri ---
+    def test_accept_greater(self):
+        """1100 (12) > 1011 (11) -> kabul"""
+        result = self.tm.run("1100#1011", max_steps=1000)
+        assert result.accepted is True
+
+    def test_accept_different_length(self):
+        """101 (5) > 10 (2) -> kabul"""
+        result = self.tm.run("101#10", max_steps=1000)
+        assert result.accepted is True
+
+    # --- Ret testleri ---
+    def test_reject_equal(self):
+        """101 (5) > 101 (5) -> ret"""
+        result = self.tm.run("101#101", max_steps=1000)
+        assert result.accepted is False
+
+    def test_reject_less(self):
+        """1011 (11) > 1100 (12) -> ret"""
+        result = self.tm.run("1011#1100", max_steps=1000)
+        assert result.accepted is False
+
+    # --- Kenar durum testleri ---
+    def test_edge_leading_zeros(self):
+        """0010 (2) > 01 (1) -> kabul"""
+        result = self.tm.run("0010#01", max_steps=1000)
+        assert result.accepted is True
+
+    def test_edge_empty_b(self):
+        """1 (1) > (0) -> kabul"""
+        result = self.tm.run("1#", max_steps=1000)
+        assert result.accepted is True
+
+    def test_reject_invalid_input(self):
+        """Geçersiz karakter -> ret"""
+        result = self.tm.run("1a#0", max_steps=1000)
+        assert result.accepted is False
+
