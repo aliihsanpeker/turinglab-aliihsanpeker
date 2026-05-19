@@ -160,3 +160,52 @@ class TestStringCopy:
         assert result.final_tape.strip("B") == "#"
 
 
+# ============================================================
+# TM-4: Öğrenci Seçimi (Parantez Kontrolü)
+# ============================================================
+
+class TestStudentChoice:
+    @pytest.fixture(autouse=True)
+    def setup(self):
+        self.tm = load_machine("student_choice.yaml")
+
+    # --- Kabul testleri ---
+    def test_accept_simple_balanced(self):
+        """() -> kabul"""
+        result = self.tm.run("()", max_steps=100)
+        assert result.accepted is True
+
+    def test_accept_nested_balanced(self):
+        """(()()) -> kabul"""
+        result = self.tm.run("(()())", max_steps=500)
+        assert result.accepted is True
+
+    # --- Ret testleri ---
+    def test_reject_unbalanced_right(self):
+        """()) -> ret"""
+        result = self.tm.run("())", max_steps=100)
+        assert result.accepted is False
+
+    def test_reject_unbalanced_left(self):
+        """(() -> ret"""
+        result = self.tm.run("(()", max_steps=100)
+        assert result.accepted is False
+
+    def test_reject_mismatched_order(self):
+        """)( -> ret"""
+        result = self.tm.run(")(", max_steps=100)
+        assert result.accepted is False
+
+    # --- Kenar durum testleri ---
+    def test_edge_empty_input(self):
+        """Boş girdi -> kabul"""
+        result = self.tm.run("", max_steps=100)
+        assert result.accepted is True
+
+    def test_reject_invalid_symbols(self):
+        """Geçersiz sembol (örn: (a)) -> ret"""
+        result = self.tm.run("(a)", max_steps=100)
+        assert result.accepted is False
+
+
+

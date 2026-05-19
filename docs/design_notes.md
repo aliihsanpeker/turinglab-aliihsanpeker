@@ -157,3 +157,48 @@ Dizgiyi kopyalamak için her bir karakteri sırayla okuyup kopyalayacağımız y
 - **Çözüm:** `q_restore` durumunda sola doğru ilerlerken en soldaki `B` sembolünü okuduğumuzda işlemin bittiğini anlarız ve kafayı bir sağa kaydırıp `q_acc` durumuna geçeriz. Bu sayede kafa doğru konumda kabul eder ve şerit temiz kalır.
 
 
+## TM-4: Öğrenci Seçimi (Parantez Kontrolü)
+
+### Strateji
+**Eşleşen Kapanış ve Açılış Parantezlerini İşaretleme (Parentheses Matching)**
+
+Verilen parantez dizisinin dengeli olup olmadığını kontrol etmek için şu algoritma uygulanır:
+1. **Sağa Doğru Tarama (`q_scan_right`):** Şerit üzerinde en soldan sağa doğru ilerlenerek ilk `')'` (kapanış parantezi) aranır. Bu esnada karşılaşılan `'('` ve önceden işaretlenmiş `'X'` karakterleri üzerinden geçilir.
+2. **Kapanış Parantezinin İşaretlenmesi ve Eş Arama (`q_find_matching_left`):** İlk bulduğumuz `')'` karakteri `'X'` yapılarak sola doğru en yakın eşleşen `'('` (açılış parantezi) aranmaya başlanır.
+3. **Sola Doğru Arama:** Sol yöne doğru taranırken `'X'` sembolleri atlanır.
+   - Eğer `'('` bulunursa, bu karakter `'X'` olarak işaretlenir, yön tekrar sağa (`R`) çevrilir ve sonraki kapanış parantezi için `q_scan_right` durumuna geçilir.
+   - Eğer açılış parantezi bulunamadan şeridin solundaki boşluk (`B`) sembolüne ulaşılırsa, kapanış parantezinin bir eşi yok demektir. Girdi reddedilir (`q_rej`).
+4. **Arta Kalan Açılış Parantezleri Kontrolü (`q_check_left`):** `q_scan_right` durumunda şerit sonundaki boşluk (`B`) sembolüne ulaşıldığında, şeritteki tüm kapanış parantezlerinin başarıyla eşleştiği anlaşılır. Şimdi ise arta kalan fazladan `'('` (açılış parantezi) olup olmadığını kontrol etmek için sola doğru `q_check_left` durumunda tarama yapılır:
+   - Eğer herhangi bir `'('` sembolüne rastlanırsa, açılış parantezi fazladır. Girdi reddedilir (`q_rej`).
+   - Eğer sol sınıra (`B` sembolüne) hiçbir `'('` ile karşılaşılmadan ulaşılırsa, tüm parantezler mükemmel şekilde eşleşmiş demektir. Makine kabul durumuna (`q_acc`) geçerek durur.
+
+### Durum Sayısı
+**5 durum** kullanılmıştır:
+
+| Durum | Görev |
+|-------|-------|
+| `q_scan_right` | Sağa doğru ilk kapanış parantezini (`')'`) ara veya şerit sonuna git |
+| `q_find_matching_left` | Sola doğru en yakın açılış parantezini (`'('`) ara |
+| `q_check_left` | Tarama bittiğinde, arta kalan fazladan `'('` olup olmadığını sola doğru kontrol et |
+| `q_acc` / `q_rej` | Kabul / Ret durumları |
+
+### Alfabe
+- **Girdi alfabesi:** `{"(", ")"}`
+- **Şerit alfabesi:** `{"(", ")", "X", "B"}`
+  - `X`: Eşleşmiş ve işaretlenmiş parantez sembolü
+  - `B`: Boşluk sembolü (Blank)
+
+### Karmaşıklık (Big-O)
+- **Zaman:** $O(n^2)$ — En kötü durumda (örn. `((((()))))`), her bir kapanış parantezi için şerit üzerinde sola ve tekrar sağa $O(n)$ adım git-gel yapılır. $n/2$ adet parantez çifti için toplam adım sayısı $O(n^2)$ olur.
+- **Alan:** $O(n)$ — Şerit üzerinde ek bir alan kullanılmaz. Girdi uzunluğu kadar alan ($n$) yeterlidir.
+
+### Hata Ayıklama Hikayesi
+- **1. Sorun: Boş Girdi Durumu:**
+  Boş girdi verildiğinde makinenin bunu doğrudan kabul etmesi gerekiyordu.
+- **Çözüm:** Başlangıç durumu olan `q_scan_right` doğrudan ilk hücrede `B` sembolünü okuduğunda `q_check_left` durumuna geçecek ve sol sınırda tekrar `B` okunduğunda `q_acc` durumuna dallanacaktır. Böylece boş dizgi sorunsuz bir şekilde kabul edildi.
+- **2. Sorun: Sol Sınırda Kafa Taşması ve Yeni Boşluk Eklenmesi:**
+  Sola doğru `q_find_matching_left` veya `q_check_left` ile ilerlerken kafa 0. indeksin soluna geçtiğinde, motor otomatik olarak `B` ekleyip kafayı 0. indekste tutmaktadır. Bu durum, sol sınırda `B` kontrolünü yaparken doğru algılanmalıdır.
+- **Çözüm:** Sola doğru hareketlerde `B` okunduğunda sola gitmeyi bırakıp sağa hareket ederek ilgili kabul veya ret durumlarına geçiş yapılması sağlandı. Bu sayede sonsuz döngüler engellendi ve testler başarıyla geçti.
+
+
+

@@ -38,10 +38,10 @@ Bu liste, TuringLab Öğrenci El Kitabı'ndaki aşamalara göre projenin kolayca
   - [X] `machines/string_copy.yaml` dosyasını tasarla.
   - [X] `test_machines.py` dosyasına en az 5 adet test (2 kabul, 2 ret, 1 kenar durum) ekle.
   - [X] `design_notes.md` dosyasına strateji, durum sayısı, vb. gerekli bilgileri ekle.
-- [ ] **TM-4: Öğrenci Seçimi (Kendi Tasarımın)**
-  - [ ] El kitabındaki seçeneklerden birini (örn: 4'e bölünebilirlik, anagram, parantez kontrolü) seç ve `machines/student_choice.yaml` olarak tasarla.
-  - [ ] `test_machines.py` dosyasına en az 5 adet test (2 kabul, 2 ret, 1 kenar durum) ekle.
-  - [ ] `design_notes.md` dosyasına strateji, durum sayısı, vb. gerekli bilgileri ekle.
+- [X] **TM-4: Öğrenci Seçimi (Kendi Tasarımın)**
+  - [X] El kitabındaki seçeneklerden birini (örn: 4'e bölünebilirlik, anagram, parantez kontrolü) seç ve `machines/student_choice.yaml` olarak tasarla.
+  - [X] `test_machines.py` dosyasına en az 5 adet test (2 kabul, 2 ret, 1 kenar durum) ekle.
+  - [X] `design_notes.md` dosyasına strateji, durum sayısı, vb. gerekli bilgileri ekle.
 
 ## 📌 Hafta 3 (18 – 22 Mayıs): Demo Video, Rapor ve Teslim (Bölüm 3)
 - [ ] **Mini-Rapor (REPORT.md) Yazımı (15 Puan)**

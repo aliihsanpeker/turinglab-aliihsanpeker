@@ -1,10 +1,46 @@
+# Parantez Kontrolü Turing Makinesi
+# Girdi: ( ve ) karakterlerinden oluşan bir dizgi
+# Kabul: Parantezlerin dengeli (düzgün eşleşmiş) olması durumu
+# Ret: Dengesiz parantez durumu
+#
+# Strateji:
+#   1. Soldan sağa doğru taranır ve ilk kapanış parantezi ')' aranır.
+#   2. ')' bulunduğunda, bu karakter 'X' olarak işaretlenir ve sola doğru en yakın eşleşen '(' aranır.
+#   3. Eşleşen '(' bulunduğunda, o da 'X' yapılır ve tekrar sağa doğru taramaya ('q_scan_right') geçilir.
+#   4. Eğer ')' için eşleşen '(' bulunamazsa (sol sınır 'B'ye ulaşılırsa) girdi reddedilir.
+#   5. Şerit sonuna kadar tüm ')' karakterleri eşleştirildiğinde, şeritte kalan açılış parantezi '(' olup olmadığı kontrol edilir.
+#   6. Arta kalan '(' varsa ret, yoksa kabul edilir.
+
 name: "student_choice"
-description: "Student Choice TM"
-states: []
-input_alphabet: []
-tape_alphabet: []
+description: "Parantez Kontrolü (Balanced Parentheses)"
+
+states:
+  - "q_scan_right"         # Sağa doğru ')' ara
+  - "q_find_matching_left" # Sola doğru eşleşen '(' ara
+  - "q_check_left"         # Arta kalan '(' kontrolü yap
+  - "q_acc"                # Kabul
+  - "q_rej"                # Ret
+
+input_alphabet: ["(", ")"]
+tape_alphabet: ["(", ")", "X", "B"]
 blank: "B"
-start_state: ""
-accept_states: []
-reject_states: []
-transitions: []
+start_state: "q_scan_right"
+accept_states: ["q_acc"]
+reject_states: ["q_rej"]
+
+transitions:
+  # ===== TARAMA AŞAMASI (SAĞA DOĞRU) =====
+  - {state: "q_scan_right", read: "(", next: "q_scan_right", write: "(", move: "R"}
+  - {state: "q_scan_right", read: "X", next: "q_scan_right", write: "X", move: "R"}
+  - {state: "q_scan_right", read: ")", next: "q_find_matching_left", write: "X", move: "L"}
+  - {state: "q_scan_right", read: "B", next: "q_check_left", write: "B", move: "L"}
+
+  # ===== EŞLEŞEN SOL PARANTEZİ ARA (SOLA DOĞRU) =====
+  - {state: "q_find_matching_left", read: "X", next: "q_find_matching_left", write: "X", move: "L"}
+  - {state: "q_find_matching_left", read: "(", next: "q_scan_right", write: "X", move: "R"}
+  - {state: "q_find_matching_left", read: "B", next: "q_rej", write: "B", move: "R"}
+
+  # ===== ARTA KALAN SOL PARANTEZ KONTROLÜ =====
+  - {state: "q_check_left", read: "X", next: "q_check_left", write: "X", move: "L"}
+  - {state: "q_check_left", read: "(", next: "q_rej", write: "(", move: "R"}
+  - {state: "q_check_left", read: "B", next: "q_acc", write: "B", move: "R"}
