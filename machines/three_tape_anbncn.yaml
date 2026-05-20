@@ -1,0 +1,30 @@
+name: "three_tape_anbncn"
+description: "Accepts a^n b^n c^n using 3 tapes in linear time"
+num_tapes: 3
+states: ["q_init", "q_read_a", "q_read_b", "q_rewind", "q_compare", "q_acc"]
+input_alphabet: ["a", "b", "c"]
+tape_alphabet: ["a", "b", "c", "B"]
+blank: "B"
+start_state: "q_init"
+accept_states: ["q_acc"]
+reject_states: []
+transitions:
+  # q_init
+  - {state: "q_init", read: ["a", "B", "B"], next: "q_read_a", write: ["a", "a", "B"], move: ["R", "R", "N"]}
+  - {state: "q_init", read: ["B", "B", "B"], next: "q_acc", write: ["B", "B", "B"], move: ["N", "N", "N"]}
+
+  # q_read_a
+  - {state: "q_read_a", read: ["a", "B", "B"], next: "q_read_a", write: ["a", "a", "B"], move: ["R", "R", "N"]}
+  - {state: "q_read_a", read: ["b", "B", "B"], next: "q_read_b", write: ["b", "B", "b"], move: ["R", "N", "R"]}
+
+  # q_read_b
+  - {state: "q_read_b", read: ["b", "B", "B"], next: "q_read_b", write: ["b", "B", "b"], move: ["R", "N", "R"]}
+  - {state: "q_read_b", read: ["c", "B", "B"], next: "q_rewind", write: ["c", "B", "B"], move: ["N", "L", "L"]}
+
+  # q_rewind
+  - {state: "q_rewind", read: ["c", "a", "b"], next: "q_rewind", write: ["c", "a", "b"], move: ["N", "L", "L"]}
+  - {state: "q_rewind", read: ["c", "B", "B"], next: "q_compare", write: ["c", "B", "B"], move: ["N", "R", "R"]}
+
+  # q_compare
+  - {state: "q_compare", read: ["c", "a", "b"], next: "q_compare", write: ["c", "a", "b"], move: ["R", "R", "R"]}
+  - {state: "q_compare", read: ["B", "B", "B"], next: "q_acc", write: ["B", "B", "B"], move: ["N", "N", "N"]}
