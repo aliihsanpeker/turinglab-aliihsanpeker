@@ -1,0 +1,31 @@
+name: "single_tape_anbncn"
+description: "Accepts a^n b^n c^n using a single tape in O(n^2) time"
+states: ["q_init", "q_find_b", "q_find_c", "q_return", "q_check_only", "q_acc"]
+input_alphabet: ["a", "b", "c"]
+tape_alphabet: ["a", "b", "c", "X", "Y", "Z", "B"]
+blank: "B"
+start_state: "q_init"
+accept_states: ["q_acc"]
+reject_states: []
+transitions:
+  - {state: "q_init", read: "a", next: "q_find_b", write: "X", move: "R"}
+  - {state: "q_init", read: "Y", next: "q_check_only", write: "Y", move: "R"}
+  - {state: "q_init", read: "B", next: "q_acc", write: "B", move: "N"}
+
+  - {state: "q_find_b", read: "a", next: "q_find_b", write: "a", move: "R"}
+  - {state: "q_find_b", read: "Y", next: "q_find_b", write: "Y", move: "R"}
+  - {state: "q_find_b", read: "b", next: "q_find_c", write: "Y", move: "R"}
+
+  - {state: "q_find_c", read: "b", next: "q_find_c", write: "b", move: "R"}
+  - {state: "q_find_c", read: "Z", next: "q_find_c", write: "Z", move: "R"}
+  - {state: "q_find_c", read: "c", next: "q_return", write: "Z", move: "L"}
+
+  - {state: "q_return", read: "Z", next: "q_return", write: "Z", move: "L"}
+  - {state: "q_return", read: "b", next: "q_return", write: "b", move: "L"}
+  - {state: "q_return", read: "Y", next: "q_return", write: "Y", move: "L"}
+  - {state: "q_return", read: "a", next: "q_return", write: "a", move: "L"}
+  - {state: "q_return", read: "X", next: "q_init", write: "X", move: "R"}
+
+  - {state: "q_check_only", read: "Y", next: "q_check_only", write: "Y", move: "R"}
+  - {state: "q_check_only", read: "Z", next: "q_check_only", write: "Z", move: "R"}
+  - {state: "q_check_only", read: "B", next: "q_acc", write: "B", move: "N"}

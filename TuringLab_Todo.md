@@ -60,7 +60,7 @@ Bu liste, TuringLab Öğrenci El Kitabı'ndaki aşamalara göre projenin kolayca
 ## 🚀 Ekstra: Bonus Görevler (Opsiyonel - Maks. +20 Puan)
 - [X] **Bonus A (+8 Puan):** `turinglab/multi_tape.py` (Çok-Şeritli TM motoru). YAML'a `num_tapes` ekle ve 3-şeritli makine tasarla.
 - [X] **Bonus B (+8 Puan):** `turinglab/ntm.py` (Non-Deterministic TM motoru). BFS ile ağaç araması yapacak NTM tasarla.
-- [ ] **Bonus C (+4 Puan):** Tek/çok şeritli TM'leri karşılaştıran adım grafiği çizdir (`docs/comparison.png`). Rapora yorum ekle.
+- [X] **Bonus C (+4 Puan):** Tek/çok şeritli TM'leri karşılaştıran adım grafiği çizdir (`docs/comparison.png`). Rapora yorum ekle.
 - [ ] **Bonus D (+5 Puan):** `turinglab/visualizer.py` geliştirerek çalışmanın her adımını PNG olarak üret (Pillow kullanarak).
 
 ## 🚩 Teslim Aşaması ve Kurallar
