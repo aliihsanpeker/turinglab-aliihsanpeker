@@ -1,0 +1,14 @@
+name: "ntm_substring_01"
+description: "Non-Deterministic Turing Machine that accepts strings containing the substring '01'."
+states: [q0, q1, q_accept]
+input_alphabet: ["0", "1"]
+tape_alphabet: ["0", "1", "B"]
+blank: "B"
+start_state: q0
+accept_states: [q_accept]
+reject_states: []
+transitions:
+  - {state: q0, read: "0", next: q0, write: "0", move: R}
+  - {state: q0, read: "0", next: q1, write: "0", move: R}
+  - {state: q0, read: "1", next: q0, write: "1", move: R}
+  - {state: q1, read: "1", next: q_accept, write: "1", move: R}
