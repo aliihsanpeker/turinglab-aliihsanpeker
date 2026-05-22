@@ -44,18 +44,18 @@ Bu liste, TuringLab Öğrenci El Kitabı'ndaki aşamalara göre projenin kolayca
   - [X] `design_notes.md` dosyasına strateji, durum sayısı, vb. gerekli bilgileri ekle.
 
 ## 📌 Hafta 3 (18 – 22 Mayıs): Demo Video, Rapor ve Teslim (Bölüm 3)
-- [] **Mini-Rapor (REPORT.md) Yazımı (15 Puan)**
-  - [] Kök dizinde `REPORT.md` oluştur (Yaklaşık 3-5 sayfa).
-  - [] 1. Giriş: Projenin amacı ve TuringLab'ın tanımı.
-  - [] 2. Mimari: Kod yapısı ve alınan teknik tasarım kararları (şerit veri yapısı vb.).
-  - [] 3. Tasarlanan TM'ler: 4 makinenin özeti ve en zorlandığın makine.
-  - [] 4. Kavramsal Tartışma: Belirtilen 3 kavramsal sorudan 1'ini seçip cevapla (~250 kelime).
-  - [] 5. Sınırlar ve İleri Çalışma: Eksikler ve "1 hafta daha olsa ne yapardın" özeti.
-  - [] 6. Kaynakça: Kullanılan tüm dış kaynakları belirt.
-- [] **Demo Videosu Hazırlığı**
-  - [] Ekran kaydı programı (OBS, ShareX, Loom vb.) kullanarak 5–8 dakikalık HD video çek.
-  - [] Senaryo: Açılış (45 sn) -> Canlı Demo ve YAML gösterimi (2-3 dk) -> En Sevilen Tasarım Kararı (1-2 dk) -> Bonus/Kapanış (1 dk).
-  - [] Videoyu `docs/demo_video.mp4` olarak repoya ekle veya YouTube'a liste dışı yükleyip linkini `README.md`'ye yapıştır.
+- [X] **Mini-Rapor (REPORT.md) Yazımı (15 Puan)**
+  - [X] Kök dizinde `REPORT.md` oluştur (Yaklaşık 3-5 sayfa).
+  - [X] 1. Giriş: Projenin amacı ve TuringLab'ın tanımı.
+  - [X] 2. Mimari: Kod yapısı ve alınan teknik tasarım kararları (şerit veri yapısı vb.).
+  - [X] 3. Tasarlanan TM'ler: 4 makinenin özeti ve en zorlandığın makine.
+  - [X] 4. Kavramsal Tartışma: Belirtilen 3 kavramsal sorudan 1'ini seçip cevapla (~250 kelime).
+  - [X] 5. Sınırlar ve İleri Çalışma: Eksikler ve "1 hafta daha olsa ne yapardın" özeti.
+  - [X] 6. Kaynakça: Kullanılan tüm dış kaynakları belirt.
+- [X] **Demo Videosu Hazırlığı**
+  - [X] Ekran kaydı programı (OBS, ShareX, Loom vb.) kullanarak 5–8 dakikalık HD video çek.
+  - [X] Senaryo: Açılış (45 sn) -> Canlı Demo ve YAML gösterimi (2-3 dk) -> En Sevilen Tasarım Kararı (1-2 dk) -> Bonus/Kapanış (1 dk).
+  - [X] Videoyu `docs/demo_video.mp4` olarak repoya ekle veya YouTube'a liste dışı yükleyip linkini `README.md`'ye yapıştır.
 
 ## 🚀 Ekstra: Bonus Görevler (Opsiyonel - Maks. +20 Puan)
 - [X] **Bonus A (+8 Puan):** `turinglab/multi_tape.py` (Çok-Şeritli TM motoru). YAML'a `num_tapes` ekle ve 3-şeritli makine tasarla.
@@ -64,6 +64,6 @@ Bu liste, TuringLab Öğrenci El Kitabı'ndaki aşamalara göre projenin kolayca
 - [X] **Bonus D (+5 Puan):** `turinglab/visualizer.py` geliştirerek çalışmanın her adımını PNG olarak üret (Pillow kullanarak).
 
 ## 🚩 Teslim Aşaması ve Kurallar
-- [ ] 18 gün boyunca projeye düzenli aralıklarla **anlamlı (anlaşılır mesajlarla)** küçük commit'ler atıldığından emin ol (tek bir büyük commit eksi puan getirir).
+- [ ] 18 gün boyunca projeye düzenli aralıklarla *a*nlamlı (anlaşılır mesajlarla)** küçük commit'ler atıldığından emin ol (tek bir büyük commit eksi puan getirir).
 - [ ] 22 Mayıs 2026 Cuma 23:59 tarihinden önce projeye `final` adında bir tag/release çık.
 - [ ] **Son Tarih:** 22 Mayıs 23:59'dan sonra repoda hiçbir işlem yapma (Geç teslimler not kesintisine uğrar).

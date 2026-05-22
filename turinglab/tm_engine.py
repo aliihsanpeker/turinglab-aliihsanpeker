@@ -15,7 +15,7 @@ class RunResult:
     final_tape: str
     steps: int
     history: List[Configuration]
-
+#1
 class Tape:
     def __init__(self, input_string: str, blank_symbol: str = "B"):
         self.blank_symbol = blank_symbol
@@ -41,7 +41,7 @@ class Tape:
         if self.head_position >= len(self.content):
             self.content.extend([self.blank_symbol] * (self.head_position - len(self.content) + 1))
         self.content[self.head_position] = symbol
-
+#3
     def move(self, direction: str):
         if direction == 'R':
             self.head_position += 1
@@ -77,7 +77,7 @@ class TuringMachine:
         self.start_state = start_state
         self.accept_states = set(accept_states)
         self.reject_states = set(reject_states)
-        
+#2
         self.transitions = {}
         for t in transitions:
             key = (t['state'], str(t['read']))
